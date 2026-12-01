@@ -315,6 +315,10 @@ const DirectionsMapInner: React.FC = () => {
     setInfoOpen(true);
   };
 
+  if (apiStatus === APILoadingStatus.AUTH_FAILURE || apiStatus === APILoadingStatus.FAILED) {
+    return <DirectionsMapFallback />;
+  }
+
   const activePhoto = placeInfo?.photos[activePhotoIndex] ?? null;
 
   return (
@@ -675,24 +679,187 @@ const DirectionsMapInner: React.FC = () => {
   );
 };
 
-export const DirectionsMapSection: React.FC = () => {
-  if (!MAPS_API_KEY) {
-    return (
-      <div className="rounded-3xl bg-slate-900 border-2 border-slate-700 p-8 text-center">
-        <p className="text-sm font-semibold text-slate-300 mb-4">
-          Google Maps API 키 설정 후 실시간 지도를 확인할 수 있습니다.
-        </p>
+const DirectionsMapFallback: React.FC = () => {
+  const [mapTypeId, setMapTypeId] = useState<'roadmap' | 'hybrid'>('roadmap');
+  const [originInput, setOriginInput] = useState('합정역');
+  const [travelMode, setTravelMode] = useState<'transit' | 'walking' | 'driving'>('transit');
+  const [embedSeed, setEmbedSeed] = useState(0);
+
+  const mapTypeParam = mapTypeId === 'hybrid' ? 'k' : 'm';
+  const embedSrc = `https://maps.google.com/maps?q=${encodeURIComponent(TARGET_PLACE_QUERY)}&t=${mapTypeParam}&z=16&ie=UTF8&iwloc=B&output=embed&hl=ko&_v=${embedSeed}`;
+
+  const directionsHref = originInput.trim()
+    ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(originInput.trim())}&destination=${encodeURIComponent(TARGET_PLACE_QUERY)}&travelmode=${travelMode}`
+    : SHARED_MAPS_URL;
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch text-left">
+      {/* Left: Embedded Interactive Google Map (7 cols) */}
+      <div className="lg:col-span-7 flex flex-col gap-4">
+        <div className="relative rounded-3xl overflow-hidden border-2 border-slate-700 bg-slate-900 shadow-2xl">
+          {/* Map Type Toggle Overlay */}
+          <div className="absolute top-3 left-3 z-10 flex items-center gap-1 p-1 rounded-xl bg-slate-950/90 border border-slate-700 shadow-lg">
+            <button
+              type="button"
+              onClick={() => setMapTypeId('roadmap')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${
+                mapTypeId === 'roadmap'
+                  ? 'bg-[#FFE000] text-black'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              <MapPin className="w-3.5 h-3.5" />
+              <span>일반 지도</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setMapTypeId('hybrid')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${
+                mapTypeId === 'hybrid'
+                  ? 'bg-[#FFE000] text-black'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              <Satellite className="w-3.5 h-3.5" />
+              <span>위성 사진</span>
+            </button>
+          </div>
+
+          {/* Recenter Button */}
+          <button
+            type="button"
+            onClick={() => setEmbedSeed((prev) => prev + 1)}
+            className="absolute top-3 right-3 z-10 px-3 py-1.5 rounded-xl bg-slate-950/90 hover:bg-[#FFE000] text-white hover:text-black border border-slate-700 text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 shadow-lg"
+          >
+            <LocateFixed className="w-3.5 h-3.5" />
+            <span>목적지 위치</span>
+          </button>
+
+          <div className="w-full h-[380px] sm:h-[440px]">
+            <iframe
+              title={TARGET_PLACE_QUERY}
+              src={embedSrc}
+              className="w-full h-full border-0"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Right: Place Info & Direct Google Maps Route Link (5 cols) */}
+      <div className="lg:col-span-5 flex flex-col justify-between rounded-3xl bg-slate-900/95 border-2 border-slate-700 p-6 sm:p-7 shadow-2xl">
+        <div>
+          <div className="flex items-center justify-between gap-3 mb-4">
+            <span className="inline-flex items-center gap-1.5 text-xs font-black tracking-wider uppercase text-[#FFE000]">
+              <MapPin className="w-4 h-4" />
+              <span>DESTINATION</span>
+            </span>
+          </div>
+
+          <div className="mb-6">
+            <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight mb-1.5">
+              {TARGET_PLACE_QUERY}
+            </h3>
+            <p className="text-sm font-medium text-slate-300 leading-relaxed">
+              Google 지도에서 위치와 출발지별 맞춤 경로를 바로 확인해 보세요.
+            </p>
+          </div>
+
+          <div className="pt-5 border-t border-slate-800">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-sm font-extrabold text-white flex items-center gap-2">
+                <Navigation className="w-4 h-4 text-[#FFE000]" />
+                <span>출발지별 오시는 길 안내</span>
+              </span>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5 mb-3">
+              {PRESET_ORIGINS.map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => setOriginInput(preset)}
+                  className={`px-3 py-1 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
+                    originInput === preset
+                      ? 'bg-[#FFE000] text-black border-[#FFE000]'
+                      : 'bg-slate-800 text-slate-300 border-slate-700 hover:text-white'
+                  }`}
+                >
+                  {preset}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex gap-2 mb-3">
+              <input
+                type="text"
+                value={originInput}
+                onChange={(e) => setOriginInput(e.target.value)}
+                placeholder="출발지 역명 또는 주소 입력"
+                className="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-medium text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#FFE000]"
+              />
+            </div>
+
+            <div className="grid grid-cols-3 gap-2 mb-4">
+              <button
+                type="button"
+                onClick={() => setTravelMode('transit')}
+                className={`py-2 px-2 rounded-xl text-xs font-bold border flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                  travelMode === 'transit'
+                    ? 'bg-white text-black border-white'
+                    : 'bg-slate-800/80 text-slate-300 border-slate-700 hover:text-white'
+                }`}
+              >
+                <Bus className="w-3.5 h-3.5" />
+                <span>대중교통</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setTravelMode('walking')}
+                className={`py-2 px-2 rounded-xl text-xs font-bold border flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                  travelMode === 'walking'
+                    ? 'bg-white text-black border-white'
+                    : 'bg-slate-800/80 text-slate-300 border-slate-700 hover:text-white'
+                }`}
+              >
+                <Footprints className="w-3.5 h-3.5" />
+                <span>도보</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setTravelMode('driving')}
+                className={`py-2 px-2 rounded-xl text-xs font-bold border flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                  travelMode === 'driving'
+                    ? 'bg-white text-black border-white'
+                    : 'bg-slate-800/80 text-slate-300 border-slate-700 hover:text-white'
+                }`}
+              >
+                <Car className="w-3.5 h-3.5" />
+                <span>자동차</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
         <a
-          href={SHARED_MAPS_URL}
+          href={directionsHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-[#FFE000] text-black font-black text-sm"
+          className="mt-2 w-full py-3.5 px-5 bg-white hover:bg-[#FFE000] text-black font-black text-sm rounded-2xl border-2 border-black shadow-[4px_4px_0px_0px_#FFE000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_#FFE000] transition-all flex items-center justify-center gap-2"
         >
-          <span>Google 지도에서 위치 보기</span>
+          <span>Google 지도에서 크게 보기 / 길찾기</span>
           <ExternalLink className="w-4 h-4" />
         </a>
       </div>
-    );
+    </div>
+  );
+};
+
+export const DirectionsMapSection: React.FC = () => {
+  if (!MAPS_API_KEY) {
+    return <DirectionsMapFallback />;
   }
 
   return (
