@@ -1272,7 +1272,7 @@ export const BentoGrid: React.FC<BentoGridProps> = () => {
 
                 <div className="relative w-full max-w-md rounded-2xl overflow-hidden shadow-[0_20px_44px_-16px_rgba(2,6,23,0.22)] border border-black/10 group">
                   <img
-                    src="/src/assets/images/mockup_millie_device_1793685889889.jpg"
+                    src={`${import.meta.env.BASE_URL}src/assets/images/mockup_millie_device_1793685889889.jpg`}
                     alt="밀리의 서재 태블릿 리더기 목업"
                     referrerPolicy="no-referrer"
                     className="w-full h-64 sm:h-80 object-cover group-hover:scale-105 transition-transform duration-500"

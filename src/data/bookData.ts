@@ -6,7 +6,7 @@ export const BOOK_CHAPTERS: BookChapter[] = [
     title: '데미안',
     originalTitle: 'Demian',
     author: '헤르만 헤세 (Hermann Hesse)',
-    coverImage: '/src/assets/images/book_cover_demian_1793685888846.jpg',
+    coverImage: `${import.meta.env.BASE_URL}src/assets/images/book_cover_demian_1793685888846.jpg`,
     quote: '새는 알을 깨고 나오려 힘겹게 싸운다. 알은 세계다. 태어나려는 자는 하나의 세계를 파괴해야 한다.',
     themeColor: '#059669', // Emerald
     bgHex: '#ECFDF5', // Crisp Mint
@@ -33,7 +33,7 @@ export const BOOK_CHAPTERS: BookChapter[] = [
     title: '돈키호테',
     originalTitle: 'Don Quixote',
     author: '미겔 데 세르반테스 (Miguel de Cervantes)',
-    coverImage: '/src/assets/images/book_cover_don_quixote_1793685889885.jpg',
+    coverImage: `${import.meta.env.BASE_URL}src/assets/images/book_cover_don_quixote_1793685889885.jpg`,
     quote: '이룰 수 없는 꿈을 꾸고, 이루어질 수 없는 사랑을 하며, 이길 수 없는 적과 싸움을 벌이다.',
     themeColor: '#D97706', // Amber
     bgHex: '#FFF1F2', // Soft Baby Pink / Rose
@@ -60,7 +60,7 @@ export const BOOK_CHAPTERS: BookChapter[] = [
     title: '노인과 바다',
     originalTitle: 'The Old Man and the Sea',
     author: '어니스트 헤밍웨이 (Ernest Hemingway)',
-    coverImage: '/src/assets/images/book_cover_old_man_sea_1793685889586.jpg',
+    coverImage: `${import.meta.env.BASE_URL}src/assets/images/book_cover_old_man_sea_1793685889586.jpg`,
     quote: '인간은 파괴될 수는 있어도 패배할 수는 없다.',
     themeColor: '#0284C7', // Sky Blue
     bgHex: '#F0F9FF', // Serene Sky Blue
